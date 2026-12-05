@@ -3,6 +3,7 @@
 #include "Contact_GX.h"
 #include <string>
 #include <vector>
+
 using namespace std;
 
 class Node_GX {
@@ -39,5 +40,8 @@ public:
     vector<Contact_GX*> search_GX(string name);
 
     void display_GX();
+
     void deleteContact_GX(string name, string phone);
+};
+
 };
