@@ -150,7 +150,7 @@ else
     // CLEAR
     hashTable.clear_GX();
     contactsList.clear_GX();
-    bst.clear_GX();
+
 
     // DELETE CONTACT OBJECTS
     delete sara;
