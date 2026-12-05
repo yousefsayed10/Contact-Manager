@@ -180,8 +180,7 @@ void BST_GX::deleteContact_GX(
         std::cout << "Contact not found" << std::endl;
         return;
     }
-
-    for (size_t i = 0; i < temp->contacts.size(); i++)
+    for (std::size_t i = 0; i < temp->contacts.size(); i++)
     {
         if (temp->contacts[i]->phone == phone)
         {
