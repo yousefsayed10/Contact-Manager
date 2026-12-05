@@ -7,4 +7,7 @@ add_executable(Contact_Manager main.cpp
         Contact_GX.cpp
         Contact_GX.h
         DoublyLinkedList_GX.cpp
-        DoublyLinkedList_GX.h)
+        DoublyLinkedList_GX.h
+        BST_GX.cpp
+        BST_GX.h
+        )
