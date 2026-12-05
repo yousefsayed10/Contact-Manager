@@ -1,5 +1,6 @@
 
 #include "Contact_GX.h"
+#include "BST_GX.h"
 #include "DoublyLinkedList_GX.h"
 #include "HashTable_GX.h"
 #include <iostream>
@@ -10,6 +11,7 @@ int main() {
 
     DoublyLinkedList_GX contactsList;
     HashTable_GX hashTable;
+    BST_GX bst;
 
     Contact_GX* sara = new Contact_GX("Sara", "01011111111", "sara@email.com");
     Contact_GX* ahmed = new Contact_GX("Ahmed", "01022222222", "ahmed@email.com");
@@ -26,6 +28,10 @@ int main() {
     contactsList.insertSorted_GX(ahmed);
     contactsList.insertSorted_GX(mona);
     contactsList.insertSorted_GX(youssef);
+    bst.insert_GX(sara);
+    bst.insert_GX(ahmed);
+    bst.insert_GX(mona);
+    bst.insert_GX(youssef);
 
     cout << "Number of contacts: "
         << contactsList.getCount_GX() << '\n';
@@ -62,6 +68,8 @@ int main() {
 
     if (hashTable.remove_GX(mona->phone) &&
         contactsList.remove_GX(mona)) {
+         bst.deleteContact_GX(mona->name, mona->phone);
+
 
         cout << "Mona was removed.\n";
         delete mona;
@@ -72,6 +80,8 @@ int main() {
     }
 
     contactsList.displayAll_GX();
+    cout << "\nDisplaying contacts using BST:\n";
+    bst.display_GX();
 
     cout << "\nHash Table Count: "
         << hashTable.getCount_GX() << endl;
@@ -105,6 +115,23 @@ int main() {
     else {
         cout << "Contact not found.\n";
     }
+    cout << "\nSearching by name: Ahmed\n";
+
+vector<Contact_GX*> results = bst.search_GX("Ahmed");
+
+if (!results.empty())
+{
+    for (Contact_GX* c : results)
+    {
+        cout << c->name << " | "
+             << c->phone << " | "
+             << c->email << endl;
+    }
+}
+else
+{
+    cout << "Contact not found.\n";
+}
 
 
 
@@ -123,6 +150,7 @@ int main() {
     // CLEAR
     hashTable.clear_GX();
     contactsList.clear_GX();
+    bst.clear_GX();
 
     // DELETE CONTACT OBJECTS
     delete sara;
