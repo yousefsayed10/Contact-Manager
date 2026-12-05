@@ -1,28 +1,23 @@
 
 #include "BST_GX.h"
 #include <iostream>
-using namespace std;
-
-
 Node_GX::Node_GX(Contact_GX* c)
 {
     contacts.push_back(c);
     left = nullptr;
     right = nullptr;
 }
-
-
 BST_GX::BST_GX()
 {
     root = nullptr;
 }
+
 
 BST_GX::~BST_GX()
 {
     clear(root);
     root = nullptr;
 }
-
 
 void BST_GX::clear(Node_GX* r)
 {
@@ -35,14 +30,17 @@ void BST_GX::clear(Node_GX* r)
     delete r;
 }
 
-
 Node_GX* BST_GX::insert_GX(Node_GX* r, Contact_GX* c)
 {
+    if (c == nullptr)
+        return r;
+
     if (r == nullptr)
     {
         return new Node_GX(c);
     }
-    else if (c->name < r->contacts[0]->name)
+
+    if (c->name < r->contacts[0]->name)
     {
         r->left = insert_GX(r->left, c);
     }
@@ -61,26 +59,25 @@ Node_GX* BST_GX::insert_GX(Node_GX* r, Contact_GX* c)
 
 void BST_GX::insert_GX(Contact_GX* c)
 {
+    if (c == nullptr)
+        return;
+
     root = insert_GX(root, c);
 }
-
-
-Node_GX* BST_GX::search_GX(Node_GX* r, string name)
+Node_GX* BST_GX::search_GX(Node_GX* r, const std::string& name)
 {
     if (r == nullptr)
         return nullptr;
 
-    else if (name < r->contacts[0]->name)
+    if (name < r->contacts[0]->name)
         return search_GX(r->left, name);
 
-    else if (name > r->contacts[0]->name)
+    if (name > r->contacts[0]->name)
         return search_GX(r->right, name);
 
-    else
-        return r;
+    return r;
 }
-
-vector<Contact_GX*> BST_GX::search_GX(string name)
+std::vector<Contact_GX*> BST_GX::search_GX(const std::string& name)
 {
     Node_GX* temp = search_GX(root, name);
 
@@ -89,7 +86,6 @@ vector<Contact_GX*> BST_GX::search_GX(string name)
 
     return temp->contacts;
 }
-
 
 void BST_GX::inorder_GX(Node_GX* r)
 {
@@ -100,7 +96,7 @@ void BST_GX::inorder_GX(Node_GX* r)
 
     for (Contact_GX* c : r->contacts)
     {
-        cout << c->name << endl;
+        std::cout << c->name << std::endl;
     }
 
     inorder_GX(r->right);
@@ -112,57 +108,50 @@ void BST_GX::display_GX()
     inorder_GX(root);
 }
 
-
 Node_GX* BST_GX::Findmax_GX(Node_GX* r)
 {
     if (r == nullptr)
         return nullptr;
 
-    else if (r->right == nullptr)
+    if (r->right == nullptr)
         return r;
 
-    else
-        return Findmax_GX(r->right);
+    return Findmax_GX(r->right);
 }
 
 
-Node_GX* BST_GX::deleteNode_GX(Node_GX* r, string name)
+Node_GX* BST_GX::deleteNode_GX(Node_GX* r, const std::string& name)
 {
     if (r == nullptr)
         return nullptr;
 
-    else if (name < r->contacts[0]->name)
+    if (name < r->contacts[0]->name)
+    {
         r->left = deleteNode_GX(r->left, name);
-
+    }
     else if (name > r->contacts[0]->name)
+    {
         r->right = deleteNode_GX(r->right, name);
-
+    }
     else
     {
-
         if (r->left == nullptr && r->right == nullptr)
         {
             delete r;
             return nullptr;
         }
-
-
         else if (r->left != nullptr && r->right == nullptr)
         {
             Node_GX* temp = r->left;
             delete r;
             return temp;
         }
-
-
         else if (r->left == nullptr && r->right != nullptr)
         {
             Node_GX* temp = r->right;
             delete r;
             return temp;
         }
-
-
         else
         {
             Node_GX* temp = Findmax_GX(r->left);
@@ -179,13 +168,16 @@ Node_GX* BST_GX::deleteNode_GX(Node_GX* r, string name)
     return r;
 }
 
-void BST_GX::deleteContact_GX(string name, string phone)
+
+void BST_GX::deleteContact_GX(
+    const std::string& name,
+    const std::string& phone)
 {
     Node_GX* temp = search_GX(root, name);
 
     if (temp == nullptr)
     {
-        cout << "Contact not found" << endl;
+        std::cout << "Contact not found" << std::endl;
         return;
     }
 
@@ -195,15 +187,17 @@ void BST_GX::deleteContact_GX(string name, string phone)
         {
             temp->contacts.erase(temp->contacts.begin() + i);
 
+            
             if (temp->contacts.empty())
             {
                 root = deleteNode_GX(root, name);
             }
 
-            cout << "Contact deleted successfully" << endl;
+            std::cout << "Contact deleted successfully" << std::endl;
             return;
         }
     }
 
-    cout << "Contact not found" << endl;
+    std::cout << "Contact not found" << std::endl;
 }
+
