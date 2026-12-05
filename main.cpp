@@ -64,20 +64,25 @@ int main() {
 
 
     // REMOVE A CONTACT
-    cout << "\nRemoving Mona...\n";
+   
+cout << "\nRemoving Mona...\n";
 
-    if (hashTable.remove_GX(mona->phone) &&
-        contactsList.remove_GX(mona)) {
-         bst.deleteContact_GX(mona->name, mona->phone);
+bool hashRemoved = hashTable.remove_GX(mona->phone);
+bool listRemoved = contactsList.remove_GX(mona);
 
+if (hashRemoved && listRemoved)
+{
+    bst.deleteContact_GX(mona->name, mona->phone);
 
-        cout << "Mona was removed.\n";
-        delete mona;
-        mona = nullptr;
-    }
-    else {
-        cout << "Delete failed.\n";
-    }
+    cout << "Mona was removed.\n";
+
+    delete mona;
+    mona = nullptr;
+}
+else
+{
+    cout << "Delete failed.\n";
+}
 
     contactsList.displayAll_GX();
     cout << "\nDisplaying contacts using BST:\n";
