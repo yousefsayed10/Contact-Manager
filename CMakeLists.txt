@@ -10,4 +10,6 @@ add_executable(Contact_Manager main.cpp
         DoublyLinkedList_GX.h
         BST_GX.cpp
         BST_GX.h
+        HashTable_GX.cpp
+        HashTable_GX.h
         )

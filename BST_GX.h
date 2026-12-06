@@ -41,8 +41,5 @@ public:
     void display_GX();
 
     void deleteContact_GX(const std::string& name,
-                          const std::string& phone);
-};
-
-
+                      const std::string& phone);
 };
