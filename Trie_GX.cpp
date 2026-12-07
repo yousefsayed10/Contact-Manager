@@ -11,7 +11,6 @@ Trie_GX::Trie_GX() {
 Trie_GX::~Trie_GX() {
     delete root;
     root = nullptr;
-    clear_GX();
 }
 
 string Trie_GX::normalize_GX(const string& name) const {

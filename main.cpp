@@ -11,6 +11,7 @@
 #include <unordered_set>
 #include <stack>
 #include <limits>
+#include <fstream>
 
 using namespace std;
 
@@ -29,6 +30,8 @@ struct Action
 };
 
 stack<Action> undoStack;
+
+const string DATA_FILE = "contacts.txt";
 
 string readInput(const string& message)
 {
@@ -271,6 +274,100 @@ void displayRecentlyViewed() {
     recentViewed.display_GX();
 }
 
+string askFileName()
+{
+    string file = readInput("File name [" + DATA_FILE + "]: ");
+    if (file.empty())
+        return DATA_FILE;
+    return file;
+}
+
+bool saveToFile(const string& filename)
+{
+    ofstream out(filename);
+    if (!out)
+    {
+        cout << "[Error] Cannot open '" << filename << "' for writing.\n";
+        return false;
+    }
+
+    int saved = 0;
+    for (Contact_GX* c : allContacts)
+    {
+        string name = c->name, phone = c->phone, email = c->email;
+        for (string* field : { &name, &phone, &email })
+            for (char& ch : *field)
+                if (ch == '\t' || ch == '\n' || ch == '\r')
+                    ch = ' ';
+
+        out << name << '\t' << phone << '\t' << email << '\n';
+        ++saved;
+    }
+
+    out.flush();
+    if (!out)
+    {
+        cout << "[Error] Writing to '" << filename << "' failed.\n";
+        return false;
+    }
+
+    cout << "[Saved] " << saved << " contact(s) written to '" << filename << "'.\n";
+    return true;
+}
+
+bool loadFromFile(const string& filename,
+                  HashTable_GX& hashTable,
+                  DoublyLinkedList_GX& contactsList,
+                  BST_GX& bst)
+{
+    ifstream in(filename);
+    if (!in)
+    {
+        cout << "[Error] Cannot open '" << filename << "' for reading.\n";
+        return false;
+    }
+
+    string line;
+    int loaded = 0, skipped = 0;
+
+    while (getline(in, line))
+    {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        if (line.empty())
+            continue;
+
+        size_t p1 = line.find('\t');
+        size_t p2 = (p1 == string::npos) ? string::npos : line.find('\t', p1 + 1);
+        if (p1 == string::npos || p2 == string::npos)
+        {
+            ++skipped;
+            continue;
+        }
+
+        string name  = line.substr(0, p1);
+        string phone = line.substr(p1 + 1, p2 - p1 - 1);
+        string email = line.substr(p2 + 1);
+
+        if (name.empty() || phone.empty())
+        {
+            ++skipped;
+            continue;
+        }
+
+        if (insertEverywhere(name, phone, email, hashTable, contactsList, bst))
+            ++loaded;
+        else
+            ++skipped;
+    }
+
+    cout << "[Loaded] " << loaded << " contact(s) from '" << filename << "'";
+    if (skipped > 0)
+        cout << " (" << skipped << " skipped)";
+    cout << ".\n";
+    return true;
+}
+
 void printMenu() {
     cout << "\n1. Add Contact\n"
          << "2. Search by Phone\n"
@@ -281,7 +378,9 @@ void printMenu() {
          << "7. Undo Last Action\n"
          << "8. Recently Viewed Contacts\n"
          << "9. Search by Name Prefix\n"
-         << "10. Exit\n";
+         << "10. Save to File\n"
+         << "11. Load from File\n"
+         << "12. Exit\n";
 }
 
 int main()
@@ -291,6 +390,15 @@ int main()
     DoublyLinkedList_GX contactsList;
     HashTable_GX hashTable;
     BST_GX bst;
+
+    {
+        ifstream probe(DATA_FILE);
+        if (probe)
+        {
+            probe.close();
+            loadFromFile(DATA_FILE, hashTable, contactsList, bst);
+        }
+    }
 
     int choice = 0;
 
@@ -323,11 +431,15 @@ int main()
             case 7: undoLastAction(hashTable, contactsList, bst); break;
             case 8: displayRecentlyViewed(); break;
             case 9: searchByPrefix(); break;
-            case 10: break;
-            default: cout << "[Error] Invalid choice. Choose 1-10.\n";
+            case 10: saveToFile(askFileName());                  break;
+            case 11: loadFromFile(askFileName(), hashTable, contactsList, bst); break;
+            case 12: break;
+            default: cout << "[Error] Invalid choice. Choose 1-12.\n";
         }
 
-    } while (choice != 10);
+    } while (choice != 12);
+
+    saveToFile(DATA_FILE);
 
     contactsList.clear_GX();
     hashTable.clear_GX();
