@@ -391,15 +391,6 @@ int main()
     HashTable_GX hashTable;
     BST_GX bst;
 
-    {
-        ifstream probe(DATA_FILE);
-        if (probe)
-        {
-            probe.close();
-            loadFromFile(DATA_FILE, hashTable, contactsList, bst);
-        }
-    }
-
     int choice = 0;
 
     do
