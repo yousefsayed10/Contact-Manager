@@ -6,7 +6,6 @@ bool HashTable_GX::insert_GX(Contact_GX* contact) {
         return false;
     }
 
-    // Prevent duplicate phone numbers
     if (table.find(contact->phone) != table.end()) {
         return false;
     }
@@ -48,14 +47,12 @@ bool HashTable_GX::updatePhone_GX(
         return false;
     }
 
-    // Check if the old phone exists
     auto oldIt = table.find(oldPhone);
 
     if (oldIt == table.end() || oldIt->second != contact) {
         return false;
     }
 
-    // Check if the new phone already belongs to another contact
     if (oldPhone != newPhone && table.find(newPhone) != table.end()) {
         return false;
     }

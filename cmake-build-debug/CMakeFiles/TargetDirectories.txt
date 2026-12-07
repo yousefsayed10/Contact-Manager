@@ -1,0 +1,3 @@
+C:/Users/Hesham/Contact-Manager/cmake-build-debug/CMakeFiles/Contact_Manager.dir
+C:/Users/Hesham/Contact-Manager/cmake-build-debug/CMakeFiles/edit_cache.dir
+C:/Users/Hesham/Contact-Manager/cmake-build-debug/CMakeFiles/rebuild_cache.dir

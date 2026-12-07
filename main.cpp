@@ -2,6 +2,8 @@
 #include "BST_GX.h"
 #include "DoublyLinkedList_GX.h"
 #include "HashTable_GX.h"
+#include "RecentlyViewed_GX.h"
+#include "Trie_GX.h"
 
 #include <iostream>
 #include <string>
@@ -13,6 +15,8 @@
 using namespace std;
 
 unordered_set<Contact_GX*> allContacts;
+RecentlyViewed_GX recentViewed;
+Trie_GX nameTrie;
 
 enum ActionType { ACTION_ADD, ACTION_DELETE };
 
@@ -54,6 +58,7 @@ bool insertEverywhere(const string& name, const string& phone, const string& ema
     contactsList.insertSorted_GX(contact);
     bst.insert_GX(contact);
     allContacts.insert(contact);
+    nameTrie.insert_GX(contact);
     return true;
 }
 
@@ -69,6 +74,9 @@ bool removeEverywhere(const string& phone,
     bst.deleteContact_GX(contact->name, contact->phone);
     contactsList.remove_GX(contact);
     hashTable.remove_GX(phone);
+
+    nameTrie.remove_GX(contact->name, contact);
+    recentViewed.remove_GX(contact);
 
     allContacts.erase(contact);
     delete contact;
@@ -113,6 +121,8 @@ void searchByPhone(HashTable_GX& hashTable)
 
     cout << "Found -> ";
     printContactLine(found);
+
+    recentViewed.add_GX(found);
 }
 
 void searchByName(BST_GX& bst)
@@ -127,8 +137,11 @@ void searchByName(BST_GX& bst)
     }
 
     cout << "--- Match for '" << name << "' ---\n";
-    for (Contact_GX* c : results)
+    for (Contact_GX* c : results) {
         printContactLine(c);
+        recentViewed.add_GX(c);
+    }
+
 }
 
 void deleteContact(HashTable_GX& hashTable,
@@ -186,6 +199,8 @@ void updateContact(HashTable_GX& hashTable,
         return;
     }
 
+    nameTrie.remove_GX(contact->name, contact);
+
     bst.deleteContact_GX(contact->name, contact->phone);
     contactsList.remove_GX(contact);
     hashTable.remove_GX(oldPhone);
@@ -198,9 +213,10 @@ void updateContact(HashTable_GX& hashTable,
     contactsList.insertSorted_GX(contact);
     bst.insert_GX(contact);
 
+    nameTrie.insert_GX(contact);
+
     cout << "[Success] Contact '" << contact->name << "' updated.\n";
 }
-// bonus feature
 void undoLastAction(HashTable_GX& hashTable,
                     DoublyLinkedList_GX& contactsList,
                     BST_GX& bst)
@@ -231,8 +247,31 @@ void undoLastAction(HashTable_GX& hashTable,
     }
 }
 
-void printMenu()
-{
+void searchByPrefix() {
+    string prefix = readInput("Enter Name Prefix: ");
+
+    vector<Contact_GX*> results =
+        nameTrie.searchPrefix_GX(prefix);
+
+    if (results.empty()) {
+        cout << "[Not Found] No matching contacts.\n";
+        return;
+    }
+
+    cout << "\nContacts starting with '"
+         << prefix << "':\n";
+
+    for (Contact_GX* c : results) {
+        printContactLine(c);
+        recentViewed.add_GX(c);
+    }
+}
+
+void displayRecentlyViewed() {
+    recentViewed.display_GX();
+}
+
+void printMenu() {
     cout << "\n1. Add Contact\n"
          << "2. Search by Phone\n"
          << "3. Search by Name\n"
@@ -240,7 +279,9 @@ void printMenu()
          << "5. Display All (A-Z)\n"
          << "6. Update Contact\n"
          << "7. Undo Last Action\n"
-         << "8. Exit\n";
+         << "8. Recently Viewed Contacts\n"
+         << "9. Search by Name Prefix\n"
+         << "10. Exit\n";
 }
 
 int main()
@@ -280,11 +321,13 @@ int main()
             case 5: displayAll(contactsList);                    break;
             case 6: updateContact(hashTable, contactsList, bst); break;
             case 7: undoLastAction(hashTable, contactsList, bst); break;
-            case 8: break;
-            default: cout << "[Error] Invalid choice. Choose 1-8.\n";
+            case 8: displayRecentlyViewed(); break;
+            case 9: searchByPrefix(); break;
+            case 10: break;
+            default: cout << "[Error] Invalid choice. Choose 1-10.\n";
         }
 
-    } while (choice != 8);
+    } while (choice != 10);
 
     contactsList.clear_GX();
     hashTable.clear_GX();
